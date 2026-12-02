@@ -8,6 +8,7 @@ public_folder: "/assets/uploads"
 collections:
   - name: "journal"
     label: "Journal (Bài viết SEO)"
+    identifier_field: "title"
     folder: "web-goodday/content/journal"
     create: true
     slug: "{{slug}}"
@@ -21,6 +22,7 @@ collections:
 
   - name: "products"
     label: "Products (Sản phẩm)"
+    identifier_field: "name_en"
     folder: "web-goodday/content/products"
     create: true
     slug: "{{slug}}"
