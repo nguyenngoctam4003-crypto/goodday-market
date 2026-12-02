@@ -237,7 +237,7 @@
       <p class="text-xs text-brand-muted uppercase tracking-widest mt-3 md:mt-0 font-medium" data-i18n="prod_sub">Handcrafted • Fresh • Direct From Origin</p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
       <!-- 1. Cà phê Nâu Kem Muối -->
       <div class="group border border-brand-border p-5 sm:p-6 flex flex-col justify-between hover:border-brand-charcoal transition-all duration-300 bg-white rounded-xl shadow-sm">
         <div>
@@ -1138,6 +1138,124 @@
         }, 2000);
       });
     }
+
+    // ================= DECAP CMS PRODUCTS LOADER =================
+    const CMS_REPO_OWNER = "nguyenngoctam4003-crypto";
+    const CMS_REPO_NAME = "goodday-market";
+    const CMS_PRODUCTS_PATH = "web-goodday/content/products";
+    const CMS_BRANCH = "main";
+    let cmsProductsData = [];
+
+    function parseFrontmatter(mdText) {
+      const match = mdText.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+      if (!match) return null;
+      const data = {};
+      match[1].split(/\r?\n/).forEach(line => {
+        const idx = line.indexOf(":");
+        if (idx === -1) return;
+        const key = line.slice(0, idx).trim();
+        let val = line.slice(idx + 1).trim();
+        if (
+          (val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))
+        ) {
+          val = val.slice(1, -1);
+        }
+        data[key] = val;
+      });
+      return data;
+    }
+
+    function resolveAssetUrl(imgPath) {
+      if (!imgPath) return "logo-main.png";
+      if (imgPath.startsWith("http")) return imgPath;
+      if (imgPath.startsWith("/assets/")) return "web-goodday" + imgPath;
+      return imgPath.replace(/^\/+/, "");
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCmsProducts(lang = currentLang) {
+      const grid = document.getElementById("productsGrid");
+      if (!grid || !cmsProductsData.length) return;
+
+      grid.querySelectorAll('[data-cms-product="true"]').forEach(el => el.remove());
+
+      const bannerEl = grid.lastElementChild;
+
+      cmsProductsData.forEach(item => {
+        const useVi = lang === "vi";
+        const title = (useVi ? item.name_vi : item.name_en) || item.name_en || item.name_vi || "New Soulvenir";
+        const desc = (useVi ? item.desc_vi : item.desc_en) || item.desc_en || item.desc_vi || "";
+        const imgSrc = resolveAssetUrl(item.image);
+        const weight = item.weight || "";
+        const brand = item.brand || "Goodday Market";
+
+        const card = document.createElement("div");
+        card.setAttribute("data-cms-product", "true");
+        card.className = "group border border-brand-border p-5 sm:p-6 flex flex-col justify-between hover:border-brand-charcoal transition-all duration-300 bg-white rounded-xl shadow-sm";
+        card.innerHTML = `
+          <div>
+            <div class="aspect-square bg-brand-beige mb-5 sm:mb-6 overflow-hidden rounded-lg">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+            </div>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-brand-olive font-bold">${useVi ? "Sản Phẩm Mới" : "New Soulvenir"}</span>
+            <h3 class="text-lg sm:text-xl font-bold uppercase mt-1 mb-2 text-brand-charcoal">${escapeHtml(title)}</h3>
+            <p class="text-xs text-brand-muted leading-relaxed font-normal">${escapeHtml(desc)}</p>
+          </div>
+          <div class="pt-5 mt-5 sm:pt-6 sm:mt-6 border-t border-brand-border flex justify-between items-center text-[10px] sm:text-[11px] font-bold tracking-wider">
+            <span>${escapeHtml(weight)}</span>
+            <span class="text-brand-olive uppercase">${escapeHtml(brand)}</span>
+          </div>
+        `;
+
+        if (bannerEl) {
+          grid.insertBefore(card, bannerEl);
+        } else {
+          grid.appendChild(card);
+        }
+      });
+    }
+
+    async function loadCmsProducts() {
+      try {
+        const apiUrl = `https://api.github.com/repos/${CMS_REPO_OWNER}/${CMS_REPO_NAME}/contents/${CMS_PRODUCTS_PATH}?ref=${CMS_BRANCH}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res.ok) return;
+
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+
+        const mdFiles = files.filter(f => f.type === "file" && f.name.endsWith(".md"));
+        const parsedList = await Promise.all(
+          mdFiles.map(async f => {
+            const rawRes = await fetch(f.download_url, { cache: "no-store" });
+            if (!rawRes.ok) return null;
+            const text = await rawRes.text();
+            return parseFrontmatter(text);
+          })
+        );
+
+        cmsProductsData = parsedList.filter(Boolean);
+        renderCmsProducts(currentLang);
+      } catch (err) {
+        console.warn("CMS products fallback to static list:", err);
+      }
+    }
+
+    const _origSetLanguage = window.setLanguage;
+    window.setLanguage = function(lang) {
+      if (typeof _origSetLanguage === "function") _origSetLanguage(lang);
+      renderCmsProducts(lang);
+    };
+
+    window.addEventListener("DOMContentLoaded", loadCmsProducts);
   </script>
 </body>
 </html>
