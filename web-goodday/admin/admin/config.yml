@@ -1,0 +1,34 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "web-goodday/assets/uploads"
+public_folder: "/assets/uploads"
+
+collections:
+  - name: "journal"
+    label: "Journal (Bài viết SEO)"
+    folder: "web-goodday/content/journal"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Tiêu đề bài viết", name: "title", widget: "string" }
+      - { label: "Chuyên mục", name: "pillar", widget: "select", options: ["Da Nang 101", "Product & Seasonal Stories", "Vietnam Travel Notes", "Mindful Living"] }
+      - { label: "Ngày đăng", name: "date", widget: "datetime" }
+      - { label: "Ảnh bìa", name: "thumbnail", widget: "image" }
+      - { label: "Mô tả ngắn", name: "description", widget: "text" }
+      - { label: "Nội dung bài viết", name: "body", widget: "markdown" }
+
+  - name: "products"
+    label: "Products (Sản phẩm)"
+    folder: "web-goodday/content/products"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Tên sản phẩm (EN)", name: "name_en", widget: "string" }
+      - { label: "Tên sản phẩm (VI)", name: "name_vi", widget: "string" }
+      - { label: "Ảnh sản phẩm", name: "image", widget: "image" }
+      - { label: "Định lượng", name: "weight", widget: "string" }
+      - { label: "Thương hiệu", name: "brand", widget: "string" }
+      - { label: "Mô tả (EN)", name: "desc_en", widget: "text" }
+      - { label: "Mô tả (VI)", name: "desc_vi", widget: "text" }
