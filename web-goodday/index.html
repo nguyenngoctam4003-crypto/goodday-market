@@ -1189,10 +1189,17 @@
 
       const bannerEl = grid.lastElementChild;
 
+      const badgeLabels = {
+        en: "New Soulvenir",
+        vi: "Sản Phẩm Mới",
+        ko: "신상품",
+        zh: "精選新品"
+      };
+
       cmsProductsData.forEach(item => {
-        const useVi = lang === "vi";
-        const title = (useVi ? item.name_vi : item.name_en) || item.name_en || item.name_vi || "New Soulvenir";
-        const desc = (useVi ? item.desc_vi : item.desc_en) || item.desc_en || item.desc_vi || "";
+        const title = item[`name_${lang}`] || item.name_en || item.name_vi || "New Soulvenir";
+        const desc = item[`desc_${lang}`] || item.desc_en || item.desc_vi || "";
+        const badgeText = badgeLabels[lang] || "New Soulvenir";
         const imgSrc = resolveAssetUrl(item.image);
         const weight = item.weight || "";
         const brand = item.brand || "Goodday Market";
@@ -1205,7 +1212,7 @@
             <div class="aspect-square bg-brand-beige mb-5 sm:mb-6 overflow-hidden rounded-lg">
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
             </div>
-            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-brand-olive font-bold">${useVi ? "Sản Phẩm Mới" : "New Soulvenir"}</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-brand-olive font-bold">${badgeText}</span>
             <h3 class="text-lg sm:text-xl font-bold uppercase mt-1 mb-2 text-brand-charcoal">${escapeHtml(title)}</h3>
             <p class="text-xs text-brand-muted leading-relaxed font-normal">${escapeHtml(desc)}</p>
           </div>
