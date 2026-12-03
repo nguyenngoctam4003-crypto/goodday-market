@@ -27,10 +27,14 @@ collections:
     create: true
     slug: "{{slug}}"
     fields:
-      - { label: "Tên sản phẩm (EN)", name: "name_en", widget: "string" }
-      - { label: "Tên sản phẩm (VI)", name: "name_vi", widget: "string" }
-      - { label: "Ảnh sản phẩm", name: "image", widget: "image" }
-      - { label: "Định lượng", name: "weight", widget: "string" }
-      - { label: "Thương hiệu", name: "brand", widget: "string" }
-      - { label: "Mô tả (EN)", name: "desc_en", widget: "text" }
-      - { label: "Mô tả (VI)", name: "desc_vi", widget: "text" }
+      - { label: "Product Name (English)", name: "name_en", widget: "string", required: true }
+      - { label: "Product Name (Vietnamese)", name: "name_vi", widget: "string", required: false }
+      - { label: "Product Name (Korean - 한국어)", name: "name_ko", widget: "string", required: false }
+      - { label: "Product Name (Traditional Chinese - 繁中)", name: "name_zh", widget: "string", required: false }
+      - { label: "Description (English)", name: "desc_en", widget: "text", required: false }
+      - { label: "Description (Vietnamese)", name: "desc_vi", widget: "text", required: false }
+      - { label: "Description (Korean - 한국어)", name: "desc_ko", widget: "text", required: false }
+      - { label: "Description (Traditional Chinese - 繁中)", name: "desc_zh", widget: "text", required: false }
+      - { label: "Image", name: "image", widget: "image", required: true }
+      - { label: "Weight / Spec", name: "weight", widget: "string", required: false }
+      - { label: "Brand", name: "brand", widget: "string", required: false }
