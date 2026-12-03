@@ -1169,7 +1169,7 @@
     function resolveAssetUrl(imgPath) {
       if (!imgPath) return "logo-main.png";
       if (imgPath.startsWith("http")) return imgPath;
-      if (imgPath.startsWith("/assets/")) return "web-goodday" + imgPath;
+      if (imgPath.startsWith("/assets/")) return imgPath;
       return imgPath.replace(/^\/+/, "");
     }
 
